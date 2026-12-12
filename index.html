@@ -294,4 +294,246 @@
           <button type="button" class="phrase-btn active" data-phrase="يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم">يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم</button>
           <button type="button" class="phrase-btn" data-phrase="بكم يعلو المجد وتبقى راية العز خفّاقة">بكم يعلو المجد وتبقى راية العز خفّاقة</button>
           <button type="button" class="phrase-btn" data-phrase="ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا">ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا</button>
-          <button type="
+          <button type="button" class="phrase-btn" data-phrase="حفظكم الله يا درع الوطن وحصنه المنيع">حفظكم الله يا درع الوطن وحصنه المنيع</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="generateBtn">إنشاء البطاقة</button>
+      <div class="create-feedback" id="createFeedback"></div>
+    </div>
+
+    <div class="preview-section" id="previewSection">
+      <div class="card-box">
+        <canvas id="cardCanvas" width="1200" height="900"></canvas>
+        <img id="cardPreviewImg" alt="بطاقة يامال العز" />
+      </div>
+      <button type="button" class="btn-download" id="downloadBtn">حفظ البطاقة كصورة (PNG)</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <div class="footer-note">
+      الابتدائية الثانية بسنابس • مديرة المدرسة: أ. نداء السدحان
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('cardCanvas');
+      const ctx = canvas.getContext('2d');
+      const previewImg = document.getElementById('cardPreviewImg');
+      const nameInput = document.getElementById('userName');
+      const generateBtn = document.getElementById('generateBtn');
+      const createFeedback = document.getElementById('createFeedback');
+      const previewSection = document.getElementById('previewSection');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const statusMsg = document.getElementById('statusMsg');
+
+      const roleBtns = Array.prototype.slice.call(document.querySelectorAll('#rolesGrid .chip-btn'));
+      const phraseBtns = Array.prototype.slice.call(document.querySelectorAll('#phrasesGrid .phrase-btn'));
+
+      let selectedRole = 'طالبة';
+      let selectedPhrase = 'يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم';
+      let posterReady = false;
+      let currentBlobUrl = null;
+      let syncTimer = null;
+
+      const posterImg = new Image();
+      posterImg.onload = function () {
+        posterReady = true;
+        renderNow();
+      };
+      posterImg.onerror = function () {
+        posterReady = false;
+        renderNow();
+      };
+      posterImg.src = './IMG_8220.png?v=20261212';
+
+      function drawFallbackBackground() {
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#133b35');
+        grad.addColorStop(0.55, '#21564e');
+        grad.addColorStop(1, '#317268');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function drawPosterCover() {
+        if (!posterReady) {
+          drawFallbackBackground();
+          return;
+        }
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const iw = posterImg.naturalWidth || posterImg.width || cw;
+        const ih = posterImg.naturalHeight || posterImg.height || ch;
+
+        const scale = Math.max(cw / iw, ch / ih);
+        const nw = iw * scale;
+        const nh = ih * scale;
+        const nx = (cw - nw) / 2;
+        const ny = (ch - nh) / 2;
+
+        ctx.drawImage(posterImg, nx, ny, nw, nh);
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawCanvas() {
+        const cw = canvas.width;
+        const ch = canvas.height;
+
+        ctx.clearRect(0, 0, cw, ch);
+        drawPosterCover();
+
+        const nameText = (nameInput.value || '').trim() || 'الاسم الثلاثي';
+
+        const boxW = 980;
+        const boxH = 186;
+        const boxX = (cw - boxW) / 2;
+        const boxY = 36;
+        const radius = 22;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(13, 44, 39, 0.86)';
+        ctx.strokeStyle = 'rgba(226, 198, 133, 0.82)';
+        ctx.lineWidth = 2.5;
+
+        drawRoundedRect(boxX, boxY, boxW, boxH, radius);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 24px "Cairo", sans-serif';
+        ctx.fillText(selectedPhrase, cw / 2, boxY + 32);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = '#F3D68E';
+        ctx.font = '900 38px "Cairo", sans-serif';
+        ctx.fillText(nameText, cw / 2, boxY + 76);
+        ctx.restore();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 23px "Cairo", sans-serif';
+        ctx.fillText(selectedRole, cw / 2, boxY + 118);
+
+        ctx.fillStyle = '#E2C685';
+        ctx.font = '700 21px "Cairo", sans-serif';
+        ctx.fillText('مع تحيات الابتدائية الثانية بسنابس', cw / 2, boxY + 154);
+
+        ctx.restore();
+      }
+
+      function syncImg() {
+        try {
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (!blob) return;
+              const nextUrl = URL.createObjectURL(blob);
+              previewImg.onload = function () {
+                if (currentBlobUrl && currentBlobUrl !== nextUrl) {
+                  URL.revokeObjectURL(currentBlobUrl);
+                }
+                currentBlobUrl = nextUrl;
+              };
+              previewImg.src = nextUrl;
+            }, 'image/png');
+          } else {
+            previewImg.src = canvas.toDataURL('image/png');
+          }
+        } catch (err) {
+          previewImg.src = './IMG_8220.png';
+        }
+      }
+
+      function renderNow() {
+        drawCanvas();
+        clearTimeout(syncTimer);
+        syncImg();
+      }
+
+      function renderSoon() {
+        drawCanvas();
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(syncImg, 30);
+      }
+
+      roleBtns.forEach(function (btn) {
+        function activateRole(ev) {
+          if (ev && ev.cancelable) ev.preventDefault();
+          roleBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          selectedRole = btn.getAttribute('data-role');
+          renderSoon();
+        }
+        btn.addEventListener('click', activateRole);
+      });
+
+      phraseBtns.forEach(function (btn) {
+        function activatePhrase(ev) {
+          if (ev && ev.cancelable) ev.preventDefault();
+          phraseBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          selectedPhrase = btn.getAttribute('data-phrase');
+          renderSoon();
+        }
+        btn.addEventListener('click', activatePhrase);
+      });
+
+      nameInput.addEventListener('input', renderSoon);
+
+      generateBtn.addEventListener('click', function () {
+        renderNow();
+        createFeedback.textContent = '✓ تم إنشاء البطاقة بنجاح، يمكنكِ حفظها من الأسفل';
+        previewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      downloadBtn.addEventListener('click', function () {
+        renderNow();
+        try {
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) {
+              if (!blob) {
+                statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+                return;
+              }
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = 'yamal-alezz-card.png';
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+              statusMsg.textContent = 'إذا لم تُحفظ في ألبوم الصور مباشرة على الآيفون، اضغطي مطولًا على البطاقة واختاري «إضافة إلى الصور».';
+            }, 'image/png');
+          } else {
+            statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+          }
+        } catch (err) {
+          statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+        }
+      });
+
+      renderNow();
+    })();
+  </script>
+</body>
+</html>
