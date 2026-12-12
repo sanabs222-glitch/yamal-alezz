@@ -22,6 +22,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -122,12 +123,14 @@
       background: #f5f9f8;
       color: var(--text-dark);
       border-radius: 13px;
-      padding: 11px 10px;
+      padding: 12px 10px;
       font-family: 'Cairo', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 0.12s ease, color 0.12s ease;
       text-align: center;
       line-height: 1.45;
     }
@@ -150,12 +153,14 @@
       background: #f5f9f8;
       color: var(--text-dark);
       border-radius: 13px;
-      padding: 12px 14px;
+      padding: 13px 14px;
       font-family: 'Cairo', sans-serif;
       font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 0.12s ease, color 0.12s ease;
       text-align: right;
       line-height: 1.55;
     }
@@ -178,6 +183,7 @@
       font-size: 1.08rem;
       font-weight: 800;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 8px 20px rgba(21, 64, 58, 0.35);
       margin-top: 4px;
     }
@@ -236,6 +242,7 @@
       font-size: 1.05rem;
       font-weight: 900;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
@@ -317,13 +324,14 @@
     const previewImg = document.getElementById('cardPreviewImg');
 
     const nameInput = document.getElementById('userName');
-    const rolesGrid = document.getElementById('rolesGrid');
-    const phrasesGrid = document.getElementById('phrasesGrid');
     const generateBtn = document.getElementById('generateBtn');
     const createFeedback = document.getElementById('createFeedback');
     const previewSection = document.getElementById('previewSection');
     const downloadBtn = document.getElementById('downloadBtn');
     const statusMsg = document.getElementById('statusMsg');
+
+    const roleButtons = Array.from(document.querySelectorAll('#rolesGrid .chip-btn'));
+    const phraseButtons = Array.from(document.querySelectorAll('#phrasesGrid .phrase-btn'));
 
     let selectedRole = 'طالبة';
     let selectedPhrase = 'يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم';
@@ -333,15 +341,18 @@
 
     let posterReady = false;
     let currentBlobUrl = null;
+    let renderTimer = null;
 
     posterImg.onload = () => {
       posterReady = true;
-      renderCard();
+      drawCanvasOnly();
+      updatePreviewImage();
     };
 
     posterImg.onerror = () => {
       posterReady = false;
-      renderCard();
+      drawCanvasOnly();
+      updatePreviewImage();
     };
 
     function drawFallbackBackground() {
@@ -387,29 +398,7 @@
       ctx.closePath();
     }
 
-    function updatePreviewImage() {
-      try {
-        if (canvas.toBlob) {
-          canvas.toBlob((blob) => {
-            if (blob) {
-              if (currentBlobUrl) {
-                URL.revokeObjectURL(currentBlobUrl);
-              }
-              currentBlobUrl = URL.createObjectURL(blob);
-              previewImg.src = currentBlobUrl;
-            } else {
-              previewImg.src = canvas.toDataURL('image/png');
-            }
-          }, 'image/png');
-        } else {
-          previewImg.src = canvas.toDataURL('image/png');
-        }
-      } catch (e) {
-        previewImg.src = './IMG_8220.png';
-      }
-    }
-
-    function renderCard() {
+    function drawCanvasOnly() {
       const cw = canvas.width;
       const ch = canvas.height;
 
@@ -455,31 +444,98 @@
       ctx.fillText(metaLine, cw / 2, boxY + 130);
 
       ctx.restore();
-      updatePreviewImage();
     }
 
-    rolesGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.chip-btn');
-      if (!btn) return;
-      rolesGrid.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedRole = btn.dataset.value;
-      renderCard();
+    function updatePreviewImage() {
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              const nextUrl = URL.createObjectURL(blob);
+              previewImg.onload = () => {
+                if (currentBlobUrl && currentBlobUrl !== nextUrl) {
+                  URL.revokeObjectURL(currentBlobUrl);
+                }
+                currentBlobUrl = nextUrl;
+              };
+              previewImg.src = nextUrl;
+            } else {
+              previewImg.src = canvas.toDataURL('image/png');
+            }
+          }, 'image/png');
+        } else {
+          previewImg.src = canvas.toDataURL('image/png');
+        }
+      } catch (e) {
+        previewImg.src = './IMG_8220.png';
+      }
+    }
+
+    function scheduleRender() {
+      drawCanvasOnly();
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(updatePreviewImage, 60);
+    }
+
+    roleButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        roleButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedRole = btn.getAttribute('data-value');
+        scheduleRender();
+      });
     });
 
-    phrasesGrid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.phrase-btn');
-      if (!btn) return;
-      phrasesGrid.querySelectorAll('.phrase-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedPhrase = btn.dataset.value;
-      renderCard();
+    phraseButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        phraseButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPhrase = btn.getAttribute('data-value');
+        scheduleRender();
+      });
     });
 
-    nameInput.addEventListener('input', renderCard);
+    nameInput.addEventListener('input', scheduleRender);
 
     generateBtn.addEventListener('click', () => {
-      renderCard();
+      clearTimeout(renderTimer);
+      drawCanvasOnly();
+      updatePreviewImage();
       createFeedback.textContent = '✓ تم إنشاء البطاقة بنجاح، يمكنكِ حفظها من الأسفل';
       previewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+
+    downloadBtn.addEventListener('click', () => {
+      clearTimeout(renderTimer);
+      drawCanvasOnly();
+      updatePreviewImage();
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'yamal-alezz-card.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            statusMsg.textContent = 'تم تجهيز الصورة. على الآيفون: إذا لم تُحفظ في ألبوم الصور مباشرة، اضغطي مطولًا على البطاقة واختاري «إضافة إلى الصور».';
+          }, 'image/png');
+        } else {
+          statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+        }
+      } catch (err) {
+        statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+      }
+    });
+
+    drawCanvasOnly();
+    updatePreviewImage();
+  </script>
+</body>
+</html>
