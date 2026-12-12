@@ -416,11 +416,12 @@
 
       const nameText = (nameInput.value || '').trim() || 'الاسم الثلاثي';
 
+      // موضع متوازن في المساحة الفارغة أسفل الشعارات والعناوين وفوق عبارة الشكر السفلية
       const boxW = 980;
-      const boxH = 188;
+      const boxH = 160;
       const boxX = (cw - boxW) / 2;
-      const boxY = 555;
-      const radius = 24;
+      const boxY = 602;
+      const radius = 22;
 
       ctx.save();
       ctx.fillStyle = 'rgba(13, 44, 39, 0.84)';
@@ -434,23 +435,26 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
+      // العبارة المختارة في أعلى المستطيل
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 28px "Cairo", sans-serif';
-      ctx.fillText(selectedPhrase, cw / 2, boxY + 42);
+      ctx.font = '700 26px "Cairo", sans-serif';
+      ctx.fillText(selectedPhrase, cw / 2, boxY + 36);
 
+      // الاسم الثلاثي بارز وكبير في المنتصف
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
       ctx.shadowBlur = 8;
       ctx.shadowOffsetY = 2;
       ctx.fillStyle = '#F3D68E';
-      ctx.font = '900 42px "Cairo", sans-serif';
-      ctx.fillText(nameText, cw / 2, boxY + 98);
+      ctx.font = '900 40px "Cairo", sans-serif';
+      ctx.fillText(nameText, cw / 2, boxY + 84);
       ctx.restore();
 
+      // الصفة والمدرسة في أسفل المستطيل
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.font = '700 24px "Cairo", sans-serif';
+      ctx.font = '700 22px "Cairo", sans-serif';
       const metaLine = `${selectedRole}  •  الابتدائية الثانية بسنابس`;
-      ctx.fillText(metaLine, cw / 2, boxY + 150);
+      ctx.fillText(metaLine, cw / 2, boxY + 130);
 
       ctx.restore();
       updatePreviewImage();
