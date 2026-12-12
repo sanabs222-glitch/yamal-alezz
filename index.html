@@ -105,7 +105,6 @@
       box-shadow: 0 0 0 3px rgba(35, 89, 81, 0.12);
     }
 
-    /* شبكة أزرار الصفة */
     .roles-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -140,7 +139,6 @@
       box-shadow: 0 6px 14px rgba(21, 64, 58, 0.25);
     }
 
-    /* شبكة أزرار العبارات */
     .phrases-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -201,7 +199,8 @@
       text-align: center;
     }
 
-    .canvas-wrap {
+    .card-box {
+      position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
       border-radius: 16px;
@@ -211,10 +210,17 @@
       margin-bottom: 16px;
     }
 
-    canvas {
+    #cardCanvas {
+      display: none;
+    }
+
+    #cardPreviewImg {
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
+      -webkit-touch-callout: default;
+      user-select: auto;
     }
 
     .btn-download {
@@ -242,9 +248,10 @@
 
     .status-msg {
       margin-top: 10px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--gold);
-      min-height: 22px;
+      line-height: 1.6;
+      min-height: 24px;
     }
   </style>
 </head>
@@ -289,8 +296,9 @@
     </div>
 
     <div class="preview-section" id="previewSection">
-      <div class="canvas-wrap">
+      <div class="card-box">
         <canvas id="cardCanvas" width="1200" height="900"></canvas>
+        <img id="cardPreviewImg" alt="بطاقة يامال العز" />
       </div>
       <button type="button" class="btn-download" id="downloadBtn">حفظ البطاقة كصورة (PNG)</button>
       <div class="status-msg" id="statusMsg"></div>
@@ -304,6 +312,7 @@
   <script>
     const canvas = document.getElementById('cardCanvas');
     const ctx = canvas.getContext('2d');
+    const previewImg = document.getElementById('cardPreviewImg');
 
     const nameInput = document.getElementById('userName');
     const rolesGrid = document.getElementById('rolesGrid');
@@ -318,19 +327,19 @@
     let selectedPhrase = 'يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم';
 
     const posterImg = new Image();
-    posterImg.crossOrigin = 'anonymous';
     posterImg.src = './IMG_8220.png';
 
     let posterReady = false;
+    let currentBlobUrl = null;
 
     posterImg.onload = () => {
       posterReady = true;
-      drawCard();
+      renderCard();
     };
 
     posterImg.onerror = () => {
       posterReady = false;
-      drawCard();
+      renderCard();
     };
 
     function drawFallbackBackground() {
@@ -350,8 +359,8 @@
 
       const cw = canvas.width;
       const ch = canvas.height;
-      const iw = posterImg.width;
-      const ih = posterImg.height;
+      const iw = posterImg.width || cw;
+      const ih = posterImg.height || ch;
 
       const scale = Math.max(cw / iw, ch / ih);
       const nw = iw * scale;
@@ -362,7 +371,43 @@
       ctx.drawImage(posterImg, nx, ny, nw, nh);
     }
 
-    function drawCard() {
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function updatePreviewImage() {
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              if (currentBlobUrl) {
+                URL.revokeObjectURL(currentBlobUrl);
+              }
+              currentBlobUrl = URL.createObjectURL(blob);
+              previewImg.src = currentBlobUrl;
+            } else {
+              previewImg.src = canvas.toDataURL('image/png');
+            }
+          }, 'image/png');
+        } else {
+          previewImg.src = canvas.toDataURL('image/png');
+        }
+      } catch (e) {
+        previewImg.src = './IMG_8220.png';
+      }
+    }
+
+    function renderCard() {
       const cw = canvas.width;
       const ch = canvas.height;
 
@@ -382,20 +427,17 @@
       ctx.strokeStyle = 'rgba(226, 198, 133, 0.80)';
       ctx.lineWidth = 2.5;
 
-      ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, radius);
+      drawRoundedRect(boxX, boxY, boxW, boxH, radius);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // العبارة المختارة في الأعلى
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 28px "Cairo", sans-serif';
       ctx.fillText(selectedPhrase, cw / 2, boxY + 42);
 
-      // الاسم الثلاثي بارز وكبير في المنتصف
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
       ctx.shadowBlur = 8;
@@ -405,13 +447,13 @@
       ctx.fillText(nameText, cw / 2, boxY + 98);
       ctx.restore();
 
-      // الصفة والمدرسة في الأسفل
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.font = '700 24px "Cairo", sans-serif';
       const metaLine = `${selectedRole}  •  الابتدائية الثانية بسنابس`;
       ctx.fillText(metaLine, cw / 2, boxY + 150);
 
       ctx.restore();
+      updatePreviewImage();
     }
 
     rolesGrid.addEventListener('click', (e) => {
@@ -420,7 +462,7 @@
       rolesGrid.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       selectedRole = btn.dataset.value;
-      drawCard();
+      renderCard();
     });
 
     phrasesGrid.addEventListener('click', (e) => {
@@ -429,31 +471,45 @@
       phrasesGrid.querySelectorAll('.phrase-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       selectedPhrase = btn.dataset.value;
-      drawCard();
+      renderCard();
     });
 
-    nameInput.addEventListener('input', drawCard);
+    nameInput.addEventListener('input', renderCard);
 
     generateBtn.addEventListener('click', () => {
-      drawCard();
+      renderCard();
       createFeedback.textContent = '✓ تم إنشاء البطاقة بنجاح، يمكنكِ حفظها من الأسفل';
       previewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
     downloadBtn.addEventListener('click', () => {
-      drawCard();
+      renderCard();
       try {
-        const link = document.createElement('a');
-        link.download = 'yamal-alezz-card.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        statusMsg.textContent = 'إذا لم يبدأ التحميل تلقائيًا على الآيفون، اضغطي مطولًا على البطاقة واختاري حفظ في الصور.';
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'yamal-alezz-card.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            statusMsg.textContent = 'تم تجهيز الصورة. على الآيفون: إذا لم تُحفظ في ألبوم الصور مباشرة، اضغطي مطولًا على البطاقة واختاري «إضافة إلى الصور».';
+          }, 'image/png');
+        } else {
+          statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+        }
       } catch (err) {
-        statusMsg.textContent = 'اضغطي مطولًا على البطاقة لحفظها كصورة في جهازكِ.';
+        statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
       }
     });
 
-    drawCard();
+    renderCard();
   </script>
 </body>
 </html>
