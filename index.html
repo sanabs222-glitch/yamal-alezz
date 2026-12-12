@@ -112,9 +112,9 @@
       gap: 10px;
     }
 
-    @media (min-width: 600px) {
+    @media (min-width: 640px) {
       .roles-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
       }
     }
 
@@ -268,6 +268,7 @@
           <button type="button" class="chip-btn active" data-value="طالبة">طالبة</button>
           <button type="button" class="chip-btn" data-value="معلمة">معلمة</button>
           <button type="button" class="chip-btn" data-value="إدارية">إدارية</button>
+          <button type="button" class="chip-btn" data-value="وكيلة">وكيلة</button>
           <button type="button" class="chip-btn" data-value="ولية أمر طالبة">ولية أمر طالبة</button>
         </div>
       </div>
@@ -370,9 +371,9 @@
       const nameText = (nameInput.value || '').trim() || 'اسم الطالبة / المعلمة';
 
       const boxW = 960;
-      const boxH = 148;
+      const boxH = 144;
       const boxX = (cw - boxW) / 2;
-      const boxY = 635;
+      const boxY = 585;
       const radius = 22;
 
       ctx.save();
@@ -390,12 +391,12 @@
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 31px "Cairo", sans-serif';
-      ctx.fillText(selectedPhrase, cw / 2, boxY + 46);
+      ctx.fillText(selectedPhrase, cw / 2, boxY + 45);
 
       ctx.fillStyle = '#E2C685';
       ctx.font = '700 26px "Cairo", sans-serif';
       const metaLine = `${nameText}  •  ${selectedRole}  •  الابتدائية الثانية بسنابس`;
-      ctx.fillText(metaLine, cw / 2, boxY + 102);
+      ctx.fillText(metaLine, cw / 2, boxY + 100);
       ctx.restore();
     }
 
