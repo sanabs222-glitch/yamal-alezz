@@ -130,7 +130,6 @@
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      transition: background-color 0.12s ease, color 0.12s ease;
       text-align: center;
       line-height: 1.45;
     }
@@ -160,7 +159,6 @@
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
-      transition: background-color 0.12s ease, color 0.12s ease;
       text-align: right;
       line-height: 1.55;
     }
@@ -273,34 +271,34 @@
     <div class="form-card">
       <div class="field-group">
         <label class="group-title" for="userName">الاسم الثلاثي</label>
-        <input type="text" id="userName" placeholder="اكتبي اسمكِ الثلاثي هنا (مثال: رباب محمد آل جميعان)" maxlength="60" />
+        <input type="text" id="userName" placeholder="اكتبي اسمكِ الثلاثي هنا (مثال: رباب محمد آل جميعان)" maxlength="60" oninput="onNameChange()" />
       </div>
 
       <div class="field-group">
         <label class="group-title">الصفة</label>
         <div class="roles-grid" id="rolesGrid">
-          <button type="button" class="chip-btn active" data-value="طالبة">طالبة</button>
-          <button type="button" class="chip-btn" data-value="ولي أمر">ولي أمر</button>
-          <button type="button" class="chip-btn" data-value="مشرف">مشرف</button>
-          <button type="button" class="chip-btn" data-value="مديرة">مديرة</button>
-          <button type="button" class="chip-btn" data-value="وكيلة">وكيلة</button>
-          <button type="button" class="chip-btn" data-value="معلمة">معلمة</button>
-          <button type="button" class="chip-btn" data-value="إداري">إداري</button>
-          <button type="button" class="chip-btn" data-value="إدارية">إدارية</button>
+          <button type="button" class="chip-btn active" onclick="selectRoleBtn(this, 'طالبة')">طالبة</button>
+          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'ولي أمر')">ولي أمر</button>
+          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'مشرف')">مشرف</button>
+          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'مديرة')">مديرة</button>
+          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'وكيلة')">وكيلة</button>
+          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'معلمة')">معلمة</button>
+          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'إداري')">إداري</button>
+          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'إدارية')">إدارية</button>
         </div>
       </div>
 
       <div class="field-group">
         <label class="group-title">عبارة البطاقة</label>
         <div class="phrases-grid" id="phrasesGrid">
-          <button type="button" class="phrase-btn active" data-value="يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم">يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم</button>
-          <button type="button" class="phrase-btn" data-value="بكم يعلو المجد وتبقى راية العز خفّاقة">بكم يعلو المجد وتبقى راية العز خفّاقة</button>
-          <button type="button" class="phrase-btn" data-value="ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا">ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا</button>
-          <button type="button" class="phrase-btn" data-value="حفظكم الله يا درع الوطن وحصنه المنيع">حفظكم الله يا درع الوطن وحصنه المنيع</button>
+          <button type="button" class="phrase-btn active" onclick="selectPhraseBtn(this, 'يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم')">يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم</button>
+          <button type="button" class="phrase-btn" onclick="selectPhraseBtn(this, 'بكم يعلو المجد وتبقى راية العز خفّاقة')">بكم يعلو المجد وتبقى راية العز خفّاقة</button>
+          <button type="button" class="phrase-btn" onclick="selectPhraseBtn(this, 'ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا')">ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا</button>
+          <button type="button" class="phrase-btn" onclick="selectPhraseBtn(this, 'حفظكم الله يا درع الوطن وحصنه المنيع')">حفظكم الله يا درع الوطن وحصنه المنيع</button>
         </div>
       </div>
 
-      <button type="button" class="btn-primary" id="generateBtn">إنشاء البطاقة</button>
+      <button type="button" class="btn-primary" onclick="handleCreateCard()">إنشاء البطاقة</button>
       <div class="create-feedback" id="createFeedback"></div>
     </div>
 
@@ -309,7 +307,7 @@
         <canvas id="cardCanvas" width="1200" height="900"></canvas>
         <img id="cardPreviewImg" alt="بطاقة يامال العز" />
       </div>
-      <button type="button" class="btn-download" id="downloadBtn">حفظ البطاقة كصورة (PNG)</button>
+      <button type="button" class="btn-download" onclick="handleDownloadCard()">حفظ البطاقة كصورة (PNG)</button>
       <div class="status-msg" id="statusMsg"></div>
     </div>
 
@@ -322,37 +320,31 @@
     const canvas = document.getElementById('cardCanvas');
     const ctx = canvas.getContext('2d');
     const previewImg = document.getElementById('cardPreviewImg');
-
     const nameInput = document.getElementById('userName');
-    const generateBtn = document.getElementById('generateBtn');
     const createFeedback = document.getElementById('createFeedback');
     const previewSection = document.getElementById('previewSection');
-    const downloadBtn = document.getElementById('downloadBtn');
     const statusMsg = document.getElementById('statusMsg');
-
-    const roleButtons = Array.from(document.querySelectorAll('#rolesGrid .chip-btn'));
-    const phraseButtons = Array.from(document.querySelectorAll('#phrasesGrid .phrase-btn'));
 
     let selectedRole = 'طالبة';
     let selectedPhrase = 'يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم';
 
     const posterImg = new Image();
-    posterImg.src = './IMG_8220.png';
+    posterImg.src = './IMG_8220.png?v=' + Date.now();
 
     let posterReady = false;
     let currentBlobUrl = null;
-    let renderTimer = null;
+    let imgSyncTimer = null;
 
-    posterImg.onload = () => {
+    posterImg.onload = function () {
       posterReady = true;
-      drawCanvasOnly();
-      updatePreviewImage();
+      drawCanvas();
+      syncImgFromCanvas();
     };
 
-    posterImg.onerror = () => {
+    posterImg.onerror = function () {
       posterReady = false;
-      drawCanvasOnly();
-      updatePreviewImage();
+      drawCanvas();
+      syncImgFromCanvas();
     };
 
     function drawFallbackBackground() {
@@ -393,3 +385,153 @@
       ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
       ctx.lineTo(x + r, y + h);
       ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawCanvas() {
+      const cw = canvas.width;
+      const ch = canvas.height;
+
+      ctx.clearRect(0, 0, cw, ch);
+      drawPosterCover();
+
+      const nameText = (nameInput.value || '').trim() || 'الاسم الثلاثي';
+
+      // المستطيل في الأعلى تمامًا بعيدًا عن الشعارات والأسفل
+      const boxW = 980;
+      const boxH = 152;
+      const boxX = (cw - boxW) / 2;
+      const boxY = 48;
+      const radius = 22;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(13, 44, 39, 0.85)';
+      ctx.strokeStyle = 'rgba(226, 198, 133, 0.82)';
+      ctx.lineWidth = 2.5;
+
+      drawRoundedRect(boxX, boxY, boxW, boxH, radius);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 25px "Cairo", sans-serif';
+      ctx.fillText(selectedPhrase, cw / 2, boxY + 34);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = '#F3D68E';
+      ctx.font = '900 39px "Cairo", sans-serif';
+      ctx.fillText(nameText, cw / 2, boxY + 79);
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.font = '700 22px "Cairo", sans-serif';
+      const metaLine = selectedRole + '  •  الابتدائية الثانية بسنابس';
+      ctx.fillText(metaLine, cw / 2, boxY + 124);
+
+      ctx.restore();
+    }
+
+    function syncImgFromCanvas() {
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob(function (blob) {
+            if (!blob) return;
+            const nextUrl = URL.createObjectURL(blob);
+            previewImg.onload = function () {
+              if (currentBlobUrl && currentBlobUrl !== nextUrl) {
+                URL.revokeObjectURL(currentBlobUrl);
+              }
+              currentBlobUrl = nextUrl;
+            };
+            previewImg.src = nextUrl;
+          }, 'image/png');
+        } else {
+          previewImg.src = canvas.toDataURL('image/png');
+        }
+      } catch (err) {
+        previewImg.src = './IMG_8220.png';
+      }
+    }
+
+    function refreshCard() {
+      drawCanvas();
+      clearTimeout(imgSyncTimer);
+      imgSyncTimer = setTimeout(syncImgFromCanvas, 40);
+    }
+
+    window.selectRoleBtn = function (btn, val) {
+      const all = document.querySelectorAll('#rolesGrid .chip-btn');
+      for (let i = 0; i < all.length; i++) {
+        all[i].classList.remove('active');
+      }
+      btn.classList.add('active');
+      selectedRole = val;
+      refreshCard();
+    };
+
+    window.selectPhraseBtn = function (btn, val) {
+      const all = document.querySelectorAll('#phrasesGrid .phrase-btn');
+      for (let i = 0; i < all.length; i++) {
+        all[i].classList.remove('active');
+      }
+      btn.classList.add('active');
+      selectedPhrase = val;
+      refreshCard();
+    };
+
+    window.onNameChange = function () {
+      refreshCard();
+    };
+
+    window.handleCreateCard = function () {
+      clearTimeout(imgSyncTimer);
+      drawCanvas();
+      syncImgFromCanvas();
+      createFeedback.textContent = '✓ تم إنشاء البطاقة بنجاح، يمكنكِ حفظها من الأسفل';
+      previewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.handleDownloadCard = function () {
+      clearTimeout(imgSyncTimer);
+      drawCanvas();
+      syncImgFromCanvas();
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob(function (blob) {
+            if (!blob) {
+              statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'yamal-alezz-card.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function () {
+              URL.revokeObjectURL(url);
+            }, 4000);
+            statusMsg.textContent = 'إذا لم تُحفظ في ألبوم الصور مباشرة على الآيفون، اضغطي مطولًا على البطاقة واختاري «إضافة إلى الصور».';
+          }, 'image/png');
+        } else {
+          statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+        }
+      } catch (err) {
+        statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
+      }
+    };
+
+    drawCanvas();
+    syncImgFromCanvas();
+  </script>
+</body>
+</html>
