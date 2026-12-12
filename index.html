@@ -113,7 +113,7 @@
 
     @media (min-width: 640px) {
       .roles-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
@@ -273,11 +273,13 @@
         <label class="group-title">الصفة</label>
         <div class="roles-grid" id="rolesGrid">
           <button type="button" class="chip-btn active" data-value="طالبة">طالبة</button>
-          <button type="button" class="chip-btn" data-value="معلمة">معلمة</button>
-          <button type="button" class="chip-btn" data-value="إدارية">إدارية</button>
-          <button type="button" class="chip-btn" data-value="وكيلة">وكيلة</button>
+          <button type="button" class="chip-btn" data-value="ولي أمر">ولي أمر</button>
+          <button type="button" class="chip-btn" data-value="مشرف">مشرف</button>
           <button type="button" class="chip-btn" data-value="مديرة">مديرة</button>
-          <button type="button" class="chip-btn" data-value="ولية أمر طالبة">ولية أمر طالبة</button>
+          <button type="button" class="chip-btn" data-value="وكيلة">وكيلة</button>
+          <button type="button" class="chip-btn" data-value="معلمة">معلمة</button>
+          <button type="button" class="chip-btn" data-value="إداري">إداري</button>
+          <button type="button" class="chip-btn" data-value="إدارية">إدارية</button>
         </div>
       </div>
 
@@ -416,7 +418,6 @@
 
       const nameText = (nameInput.value || '').trim() || 'الاسم الثلاثي';
 
-      // موضع متوازن في المساحة الفارغة أسفل الشعارات والعناوين وفوق عبارة الشكر السفلية
       const boxW = 980;
       const boxH = 160;
       const boxX = (cw - boxW) / 2;
@@ -435,12 +436,10 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // العبارة المختارة في أعلى المستطيل
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 26px "Cairo", sans-serif';
       ctx.fillText(selectedPhrase, cw / 2, boxY + 36);
 
-      // الاسم الثلاثي بارز وكبير في المنتصف
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
       ctx.shadowBlur = 8;
@@ -450,7 +449,6 @@
       ctx.fillText(nameText, cw / 2, boxY + 84);
       ctx.restore();
 
-      // الصفة والمدرسة في أسفل المستطيل
       ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
       ctx.font = '700 22px "Cairo", sans-serif';
       const metaLine = `${selectedRole}  •  الابتدائية الثانية بسنابس`;
@@ -485,35 +483,3 @@
       createFeedback.textContent = '✓ تم إنشاء البطاقة بنجاح، يمكنكِ حفظها من الأسفل';
       previewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-
-    downloadBtn.addEventListener('click', () => {
-      renderCard();
-      try {
-        if (canvas.toBlob) {
-          canvas.toBlob((blob) => {
-            if (!blob) {
-              statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
-              return;
-            }
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'yamal-alezz-card.png';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-            statusMsg.textContent = 'تم تجهيز الصورة. على الآيفون: إذا لم تُحفظ في ألبوم الصور مباشرة، اضغطي مطولًا على البطاقة واختاري «إضافة إلى الصور».';
-          }, 'image/png');
-        } else {
-          statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
-        }
-      } catch (err) {
-        statusMsg.textContent = 'اضغطي مطولًا على البطاقة أعلاه ثم اختاري «إضافة إلى الصور».';
-      }
-    });
-
-    renderCard();
-  </script>
-</body>
-</html>
