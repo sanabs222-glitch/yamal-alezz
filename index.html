@@ -14,7 +14,7 @@
       --bg-light: #33756B;
       --gold: #E2C685;
       --white: #FFFFFF;
-      --panel-bg: rgba(255, 255, 255, 0.96);
+      --panel-bg: rgba(255, 255, 255, 0.97);
       --text-dark: #143631;
     }
 
@@ -29,7 +29,7 @@
       background: linear-gradient(160deg, var(--bg-deep), var(--bg-mid), var(--bg-light));
       min-height: 100vh;
       color: var(--white);
-      padding: 20px 14px 40px;
+      padding: 20px 14px 44px;
     }
 
     .container {
@@ -63,7 +63,7 @@
 
     .subtitle {
       font-size: 1rem;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.9);
       line-height: 1.6;
     }
 
@@ -76,52 +76,97 @@
       margin-bottom: 24px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
+    .field-group {
+      margin-bottom: 18px;
     }
 
-    label {
+    label.group-title {
       display: block;
       font-weight: 800;
-      margin-bottom: 7px;
-      font-size: 0.95rem;
+      margin-bottom: 9px;
+      font-size: 0.98rem;
       color: var(--bg-deep);
     }
 
-    input[type="text"],
-    select {
+    input[type="text"] {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 13px 15px;
+      border-radius: 13px;
       border: 1.5px solid #c6d6d3;
       font-family: 'Cairo', sans-serif;
-      font-size: 0.98rem;
+      font-size: 1rem;
       color: var(--text-dark);
       background: #ffffff;
       outline: none;
     }
 
-    input[type="text"]:focus,
-    select:focus {
+    input[type="text"]:focus {
       border-color: var(--bg-mid);
+      box-shadow: 0 0 0 3px rgba(35, 89, 81, 0.12);
     }
 
-    .upload-box {
-      border: 1.5px dashed #7b9f99;
-      background: #f4f9f8;
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      font-size: 0.88rem;
-      color: #274c46;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+    /* شبكة أزرار الصفة */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .roles-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .chip-btn {
+      border: 1.5px solid #c5d7d4;
+      background: #f5f9f8;
+      color: var(--text-dark);
+      border-radius: 13px;
+      padding: 11px 10px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .chip-btn.active {
+      background: linear-gradient(135deg, #174942, #256158);
+      color: #ffffff;
+      border-color: #174942;
+      box-shadow: 0 6px 14px rgba(21, 64, 58, 0.25);
+    }
+
+    /* شبكة أزرار العبارات */
+    .phrases-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .phrase-btn {
+      border: 1.5px solid #c5d7d4;
+      background: #f5f9f8;
+      color: var(--text-dark);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: right;
+      line-height: 1.55;
+    }
+
+    .phrase-btn.active {
+      background: linear-gradient(135deg, #174942, #256158);
+      color: #ffffff;
+      border-color: #174942;
+      box-shadow: 0 6px 14px rgba(21, 64, 58, 0.25);
     }
 
     .btn-primary {
@@ -136,6 +181,16 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(21, 64, 58, 0.35);
+      margin-top: 4px;
+    }
+
+    .create-feedback {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #174942;
+      min-height: 22px;
     }
 
     .preview-section {
@@ -182,7 +237,7 @@
       text-align: center;
       margin-top: 20px;
       font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
     }
 
     .status-msg {
@@ -202,42 +257,36 @@
     </div>
 
     <div class="form-card">
-      <div class="grid">
-        <div>
-          <label for="userName">الاسم</label>
-          <input type="text" id="userName" placeholder="اكتبي اسمكِ هنا (مثال: رباب)" maxlength="45" />
-        </div>
+      <div class="field-group">
+        <label class="group-title" for="userName">الاسم</label>
+        <input type="text" id="userName" placeholder="اكتبي اسمكِ هنا (مثال: رباب)" maxlength="45" />
+      </div>
 
-        <div>
-          <label for="userRole">الصفة</label>
-          <select id="userRole">
-            <option value="طالبة الابتدائية الثانية بسنابس">طالبة الابتدائية الثانية بسنابس</option>
-            <option value="من منسوبات المدرسة">من منسوبات المدرسة</option>
-            <option value="ولية أمر طالبة">ولية أمر طالبة</option>
-            <option value="محبة للوطن وأبطاله">محبة للوطن وأبطاله</option>
-          </select>
+      <div class="field-group">
+        <label class="group-title">الصفة</label>
+        <div class="roles-grid" id="rolesGrid">
+          <button type="button" class="chip-btn active" data-value="طالبة">طالبة</button>
+          <button type="button" class="chip-btn" data-value="معلمة">معلمة</button>
+          <button type="button" class="chip-btn" data-value="إدارية">إدارية</button>
+          <button type="button" class="chip-btn" data-value="ولية أمر طالبة">ولية أمر طالبة</button>
         </div>
       </div>
 
-      <div style="margin-bottom: 16px;">
-        <label for="userPhrase">عبارة البطاقة</label>
-        <select id="userPhrase">
-          <option value="يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم">يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم</option>
-          <option value="بكم يعلو المجد وتبقى راية العز خفّاقة">بكم يعلو المجد وتبقى راية العز خفّاقة</option>
-          <option value="ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا">ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا</option>
-          <option value="حفظكم الله يا درع الوطن وحصنه المنيع">حفظكم الله يا درع الوطن وحصنه المنيع</option>
-        </select>
-      </div>
-
-      <div class="upload-box">
-        <span>خلفية البوستر الرسمية مفعّلة تلقائيًا (يمكنكِ استبدالها مؤقتًا بصورة أخرى):</span>
-        <input type="file" id="bgUpload" accept="image/*" />
+      <div class="field-group">
+        <label class="group-title">عبارة البطاقة</label>
+        <div class="phrases-grid" id="phrasesGrid">
+          <button type="button" class="phrase-btn active" data-value="يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم">يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم</button>
+          <button type="button" class="phrase-btn" data-value="بكم يعلو المجد وتبقى راية العز خفّاقة">بكم يعلو المجد وتبقى راية العز خفّاقة</button>
+          <button type="button" class="phrase-btn" data-value="ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا">ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا</button>
+          <button type="button" class="phrase-btn" data-value="حفظكم الله يا درع الوطن وحصنه المنيع">حفظكم الله يا درع الوطن وحصنه المنيع</button>
+        </div>
       </div>
 
       <button type="button" class="btn-primary" id="generateBtn">إنشاء البطاقة</button>
+      <div class="create-feedback" id="createFeedback"></div>
     </div>
 
-    <div class="preview-section">
+    <div class="preview-section" id="previewSection">
       <div class="canvas-wrap">
         <canvas id="cardCanvas" width="1200" height="900"></canvas>
       </div>
@@ -255,12 +304,16 @@
     const ctx = canvas.getContext('2d');
 
     const nameInput = document.getElementById('userName');
-    const roleSelect = document.getElementById('userRole');
-    const phraseSelect = document.getElementById('userPhrase');
-    const bgUpload = document.getElementById('bgUpload');
+    const rolesGrid = document.getElementById('rolesGrid');
+    const phrasesGrid = document.getElementById('phrasesGrid');
     const generateBtn = document.getElementById('generateBtn');
+    const createFeedback = document.getElementById('createFeedback');
+    const previewSection = document.getElementById('previewSection');
     const downloadBtn = document.getElementById('downloadBtn');
     const statusMsg = document.getElementById('statusMsg');
+
+    let selectedRole = 'طالبة';
+    let selectedPhrase = 'يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم';
 
     const posterImg = new Image();
     posterImg.crossOrigin = 'anonymous';
@@ -314,11 +367,8 @@
       ctx.clearRect(0, 0, cw, ch);
       drawPosterCover();
 
-      const nameText = (nameInput.value || '').trim() || 'اسم الطالبة / المنسوبة';
-      const roleText = roleSelect.value;
-      const phraseText = phraseSelect.value;
+      const nameText = (nameInput.value || '').trim() || 'اسم الطالبة / المعلمة';
 
-      // شريط أنيق في الأسفل فوق عبارة الشكر الموجودة في البوستر
       const boxW = 960;
       const boxH = 148;
       const boxX = (cw - boxW) / 2;
@@ -326,8 +376,8 @@
       const radius = 22;
 
       ctx.save();
-      ctx.fillStyle = 'rgba(13, 44, 39, 0.78)';
-      ctx.strokeStyle = 'rgba(226, 198, 133, 0.72)';
+      ctx.fillStyle = 'rgba(13, 44, 39, 0.80)';
+      ctx.strokeStyle = 'rgba(226, 198, 133, 0.75)';
       ctx.lineWidth = 2.5;
 
       ctx.beginPath();
@@ -338,38 +388,41 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // العبارة المختارة
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 31px "Cairo", sans-serif';
-      ctx.fillText(phraseText, cw / 2, boxY + 46);
+      ctx.fillText(selectedPhrase, cw / 2, boxY + 46);
 
-      // الاسم والصفة والمدرسة
       ctx.fillStyle = '#E2C685';
       ctx.font = '700 26px "Cairo", sans-serif';
-      const metaLine = `${nameText}  •  ${roleText}  •  الابتدائية الثانية بسنابس`;
+      const metaLine = `${nameText}  •  ${selectedRole}  •  الابتدائية الثانية بسنابس`;
       ctx.fillText(metaLine, cw / 2, boxY + 102);
       ctx.restore();
     }
 
-    bgUpload.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        posterImg.src = event.target.result;
-        statusMsg.textContent = 'تم تحميل صورة الخلفية المحددة.';
-      };
-      reader.readAsDataURL(file);
+    rolesGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      rolesGrid.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedRole = btn.dataset.value;
+      drawCard();
     });
+
+    phrasesGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.phrase-btn');
+      if (!btn) return;
+      phrasesGrid.querySelectorAll('.phrase-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedPhrase = btn.dataset.value;
+      drawCard();
+    });
+
+    nameInput.addEventListener('input', drawCard);
 
     generateBtn.addEventListener('click', () => {
       drawCard();
-      statusMsg.textContent = 'تم تحديث البطاقة بنجاح.';
-    });
-
-    [nameInput, roleSelect, phraseSelect].forEach((el) => {
-      el.addEventListener('input', drawCard);
-      el.addEventListener('change', drawCard);
+      createFeedback.textContent = '✓ تم إنشاء البطاقة بنجاح، يمكنكِ حفظها من الأسفل';
+      previewSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
     downloadBtn.addEventListener('click', () => {
