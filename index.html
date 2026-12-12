@@ -271,24 +271,27 @@
     <div class="form-card">
       <div class="field-group">
         <label class="group-title" for="userName">الاسم الثلاثي</label>
-        <input type="text" id="userName" placeholder="اكتبي اسمكِ الثلاثي هنا (مثال: رباب محمد آل جميعان)" maxlength="60" oninput="onNameChange()" />
+        <input type="text" id="userName" placeholder="اكتبي اسمكِ الثلاثي هنا (مثال: رباب محمد آل جميعان)" maxlength="60" />
       </div>
 
       <div class="field-group">
         <label class="group-title">الصفة</label>
         <div class="roles-grid" id="rolesGrid">
-          <button type="button" class="chip-btn active" onclick="selectRoleBtn(this, 'طالبة')">طالبة</button>
-          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'ولي أمر')">ولي أمر</button>
-          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'مشرف')">مشرف</button>
-          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'مديرة')">مديرة</button>
-          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'وكيلة')">وكيلة</button>
-          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'معلمة')">معلمة</button>
-          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'إداري')">إداري</button>
-          <button type="button" class="chip-btn" onclick="selectRoleBtn(this, 'إدارية')">إدارية</button>
+          <button type="button" class="chip-btn active" data-role="طالبة">طالبة</button>
+          <button type="button" class="chip-btn" data-role="ولي أمر">ولي أمر</button>
+          <button type="button" class="chip-btn" data-role="مشرف">مشرف</button>
+          <button type="button" class="chip-btn" data-role="مديرة">مديرة</button>
+          <button type="button" class="chip-btn" data-role="وكيلة">وكيلة</button>
+          <button type="button" class="chip-btn" data-role="معلمة">معلمة</button>
+          <button type="button" class="chip-btn" data-role="إداري">إداري</button>
+          <button type="button" class="chip-btn" data-role="إدارية">إدارية</button>
         </div>
       </div>
 
       <div class="field-group">
         <label class="group-title">عبارة البطاقة</label>
         <div class="phrases-grid" id="phrasesGrid">
-          <button type="button" class="phrase-
+          <button type="button" class="phrase-btn active" data-phrase="يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم">يامال العز يا حماة الوطن، نفخر بكم ونعتز بعطائكم</button>
+          <button type="button" class="phrase-btn" data-phrase="بكم يعلو المجد وتبقى راية العز خفّاقة">بكم يعلو المجد وتبقى راية العز خفّاقة</button>
+          <button type="button" class="phrase-btn" data-phrase="ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا">ثباتكم فخرنا، وتضحياتكم عهد يبقى في قلوبنا</button>
+          <button type="
