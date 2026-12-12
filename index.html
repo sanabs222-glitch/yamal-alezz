@@ -401,7 +401,7 @@
 
       // المستطيل في الأعلى تمامًا بعيدًا عن الشعارات والأسفل
       const boxW = 980;
-      const boxH = 152;
+      const boxH = 156;
       const boxX = (cw - boxW) / 2;
       const boxY = 48;
       const radius = 22;
@@ -418,23 +418,35 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
+      // السطر الأول: عبارة البطاقة
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '700 25px "Cairo", sans-serif';
       ctx.fillText(selectedPhrase, cw / 2, boxY + 34);
 
+      // السطر الثاني: الاسم الثلاثي بارز وكبير
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
       ctx.shadowBlur = 8;
       ctx.shadowOffsetY = 2;
       ctx.fillStyle = '#F3D68E';
       ctx.font = '900 39px "Cairo", sans-serif';
-      ctx.fillText(nameText, cw / 2, boxY + 79);
+      ctx.fillText(nameText, cw / 2, boxY + 80);
       ctx.restore();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.font = '700 22px "Cairo", sans-serif';
-      const metaLine = selectedRole + '  •  الابتدائية الثانية بسنابس';
-      ctx.fillText(metaLine, cw / 2, boxY + 124);
+      // السطر الثالث: الصفة لحالها
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.font = '700 23px "Cairo", sans-serif';
+      ctx.fillText(selectedRole, cw / 2, boxY + 126);
+
+      // الأسفل: مع تحيات الابتدائية الثانية بسنابس
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = '#F3D68E';
+      ctx.font = '800 25px "Cairo", sans-serif';
+      ctx.fillText('مع تحيات الابتدائية الثانية بسنابس', cw / 2, 765);
+      ctx.restore();
 
       ctx.restore();
     }
