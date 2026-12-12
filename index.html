@@ -258,8 +258,8 @@
 
     <div class="form-card">
       <div class="field-group">
-        <label class="group-title" for="userName">الاسم</label>
-        <input type="text" id="userName" placeholder="اكتبي اسمكِ هنا (مثال: رباب)" maxlength="45" />
+        <label class="group-title" for="userName">الاسم الثلاثي</label>
+        <input type="text" id="userName" placeholder="اكتبي اسمكِ الثلاثي هنا (مثال: رباب محمد آل جميعان)" maxlength="60" />
       </div>
 
       <div class="field-group">
@@ -269,6 +269,7 @@
           <button type="button" class="chip-btn" data-value="معلمة">معلمة</button>
           <button type="button" class="chip-btn" data-value="إدارية">إدارية</button>
           <button type="button" class="chip-btn" data-value="وكيلة">وكيلة</button>
+          <button type="button" class="chip-btn" data-value="مديرة">مديرة</button>
           <button type="button" class="chip-btn" data-value="ولية أمر طالبة">ولية أمر طالبة</button>
         </div>
       </div>
@@ -368,17 +369,17 @@
       ctx.clearRect(0, 0, cw, ch);
       drawPosterCover();
 
-      const nameText = (nameInput.value || '').trim() || 'اسم الطالبة / المعلمة';
+      const nameText = (nameInput.value || '').trim() || 'الاسم الثلاثي';
 
-      const boxW = 960;
-      const boxH = 144;
+      const boxW = 980;
+      const boxH = 188;
       const boxX = (cw - boxW) / 2;
-      const boxY = 585;
-      const radius = 22;
+      const boxY = 555;
+      const radius = 24;
 
       ctx.save();
-      ctx.fillStyle = 'rgba(13, 44, 39, 0.80)';
-      ctx.strokeStyle = 'rgba(226, 198, 133, 0.75)';
+      ctx.fillStyle = 'rgba(13, 44, 39, 0.84)';
+      ctx.strokeStyle = 'rgba(226, 198, 133, 0.80)';
       ctx.lineWidth = 2.5;
 
       ctx.beginPath();
@@ -389,14 +390,27 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
+      // العبارة المختارة في الأعلى
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 31px "Cairo", sans-serif';
-      ctx.fillText(selectedPhrase, cw / 2, boxY + 45);
+      ctx.font = '700 28px "Cairo", sans-serif';
+      ctx.fillText(selectedPhrase, cw / 2, boxY + 42);
 
-      ctx.fillStyle = '#E2C685';
-      ctx.font = '700 26px "Cairo", sans-serif';
-      const metaLine = `${nameText}  •  ${selectedRole}  •  الابتدائية الثانية بسنابس`;
-      ctx.fillText(metaLine, cw / 2, boxY + 100);
+      // الاسم الثلاثي بارز وكبير في المنتصف
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = '#F3D68E';
+      ctx.font = '900 42px "Cairo", sans-serif';
+      ctx.fillText(nameText, cw / 2, boxY + 98);
+      ctx.restore();
+
+      // الصفة والمدرسة في الأسفل
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.font = '700 24px "Cairo", sans-serif';
+      const metaLine = `${selectedRole}  •  الابتدائية الثانية بسنابس`;
+      ctx.fillText(metaLine, cw / 2, boxY + 150);
+
       ctx.restore();
     }
 
